@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>METFLIX</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+/* CONTAINER DE ENTRADA */
+#entrada {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: black;
+}
+
+#entrada h1 {
+  color: #e50914;
+  font-size: 65px;
+  margin: 0;
+}
+
+#entrada p {
+  color: #999;
+  margin-top: 10px;
+  margin-bottom: 40px;
+  font-size: 20px;
+}
+
+#entrada button {
+  background: #e50914;
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#entrada button:hover {
+  background: #b80710;
+}
+
+/* CATALOGO PRINCIPAL (OCULTO POR PADRAO) */
+#catalogo {
+  display: none;
+}
+
+/* TOPO */
+.topo {
+  padding: 20px 15px;
+}
+
+.logo {
+  color: #e50914;
+  font-size: 38px;
+  font-weight: bold;
+}
+
+.categoria {
+  padding-left: 15px;
+}
+
+.categoria h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+/* ESTILO DA BARRA DE PESQUISA */
+.container-busca {
+  padding: 10px 15px;
+  margin-bottom: 10px;
+}
+
+.barra-busca {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 15px;
+  font-size: 16px;
+  background-color: #181818;
+  color: white;
+  border: 1px solid #333;
+  border-radius: 6px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.barra-busca:focus {
+  border-color: #e50914;
+}
+
+/* LISTAS DE FILMES */
+.lista {
+  display: flex;
+  overflow-x: auto;
+  gap: 12px;
+  padding-bottom: 20px;
+  padding-right: 15px;
+}
+
+.lista::-webkit-scrollbar {
+  display: none;
+}
+
+/* CARDS DOS FILMES */
+.filme {
+  min-width: 110px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.filme:hover {
+  transform: scale(1.05);
+}
+
+.filme img {
+  width: 110px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.filme p {
+  font-size: 11px;
+  margin-top: 8px;
+  line-height: 1.3;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  white-space: normal;
+  min-height: 28px;
+}
+
+/* CONTROLE DAS SEÇÕES */
+.conteudo-secao {
+  padding-bottom: 80px;
+}
+
+.secao {
+  display: none;
+}
+
+.secao.ativa {
+  display: block;
+}
+
+/* MENU INFERIOR */
+.menu {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #111;
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 0;
+  border-top: 1px solid #222;
+  z-index: 10;
+}
+
+.menu div {
+  font-size: 14px;
+  cursor: pointer;
+  color: #999;
+  transition: color 0.2s;
+}
+
+.menu div.item-ativo {
+  color: white;
+  font-weight: bold;
+}
+
+/* MODAIS EM TELA CHEIA */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  overflow-y: auto;
+}
+
+.modal-conteudo {
+  color: white;
+  padding: 30px 20px 80px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.botao-fechar {
+  position: absolute;
+  right: 20px;
+  top: 15px;
+  font-size: 38px;
+  cursor: pointer;
+  color: #e50914;
+  font-weight: bold;
+}
+
+.botao-fechar:hover {
+  color: white;
+}
+
+.detalhes-layout {
+  display: flex;
+  flex-direction: row;
+  gap: 25px;
+  margin-top: 45px;
+}
+
+@media (max-width: 600px) {
+  .detalhes-layout {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .detalhes-info {
+    align-items: center;
+  }
+}
+
+.detalhes-layout img {
+  width: 160px;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(255,255,255,0.1);
+}
+
+.detalhes-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 15px;
+}
+
+.detalhes-info h2 {
+  margin: 0;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.detalhes-info p {
+  color: #999;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.btn-assistir {
+  display: inline-block;
+  background-color: #e50914;
+  color: white;
+  text-decoration: none;
+  padding: 14px 30px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  transition: background 0.2s;
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+.btn-assistir:hover {
+  background-color: #b80710;
+}
+
+.divisor {
+  border: 0;
+  border-top: 1px solid #222;
+  margin: 30px 0;
+}
+
+.titulo-temporada {
+  font-size: 18px;
+  font-weight: bold;
+  color: white;
+  margin: 20px 0 12px 0;
+}
+
+.grade-episodios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn-episodio {
+  display: block;
+  background-color: #181818;
+  border: 1px solid #333;
+  color: white;
+  text-decoration: none;
+  padding: 12px;
+  text-align: center;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-episodio:hover {
+  background-color: #e50914;
+  border-color: #e50914;
+}
+
+/* SOMENTE PARA FILMES, SÉRIES E ANIMES */
+#secao-filmes .lista,
+#secao-series .lista,
+#secao-animes .lista{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    padding-right:15px;
+    overflow:visible;
+}
+
+#secao-filmes .filme,
+#secao-series .filme,
+#secao-animes .filme{
+    min-width:0;
+    width:100%;
+}
+
+#secao-filmes .filme img,
+#secao-series .filme img,
+#secao-animes .filme img{
+    width:100%;
+    aspect-ratio:2/3;
+    height:auto;
+    object-fit:cover;
+    border-radius:6px;
+}
+
+#secao-filmes .filme p,
+#secao-series .filme p,
+#secao-animes .filme p{
+    text-align:center;
+    font-size:11px;
+    line-height:1.3;
+
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:normal;
+
+    min-height:28px;
+}
+    text-align:center;
+    font-size:11px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+#resultados-busca{
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    padding-right:15px;
+}
+
+#resultados-busca .filme{
+    min-width:0;
+    width:100%;
+}
+
+#resultados-busca .filme img{
+    width:100%;
+    aspect-ratio:2/3;
+    height:auto;
+    object-fit:cover;
+    border-radius:6px;
+}
+
+#resultados-busca .filme p{
+    text-align:center;
+    font-size:11px;
+    line-height:1.3;
+
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:normal;
+
+    min-height:28px;
+}
+</style>
+</head>
+<body>
+<div id="entrada">
+<h1>METFLIX</h1>
+<p>Entre para continuar</p>
+<button onclick="entrar()">Entrar</button>
+</div>
+<div id="catalogo">
+<div class="topo">
+<div class="logo">METFLIX</div>
+</div>
+<div class="conteudo-secao">
+<!-- ABAS PRINCIPAIS: INÍCIO -->
+<div class="secao ativa" id="secao-inicio">
+<div class="container-busca">
+<input class="barra-busca" id="campoBusca" onkeyup="buscarNoCatalogo()" placeholder="O que você quer assistir hoje?" type="text"/>
+</div>
+<div class="lista" id="resultados-busca" style="display:none;flex-wrap:wrap;padding-left:15px;"></div>
+<div class="categoria">
+<h2>Meu catálogo</h2>
+<div class="lista">
+<div class="filme" onclick="abrirFilme(
+'Viveiro',
+'https://image.tmdb.org/t/p/original/9KgPkiGDPo4AutgAypNaQE17Bkt.jpg',
+'Um jovem casal que procura a casa perfeita fica preso em um bairro misterioso de casas idênticas que parecem um labirinto.',
+'https://drive.google.com/file/d/140hAh1lw3tHFgFGOpsH0djlMPRaKhiFv/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/9KgPkiGDPo4AutgAypNaQE17Bkt.jpg">
+    <p>Viveiro</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'O Dono da Festa 3',
+'https://image.tmdb.org/t/p/original/nDUGtkcj0wg8jPul4cUNlxabY4S.jpg',
+'Van Wilder chega à faculdade após uma viagem de férias a Amsterdam. A surpresa é que a Universidade de Coolidge não é mais o paraíso sexual da época de seu pai, mas foi transformada em uma instituição de moldes militares por Dean Reardon.',
+'https://drive.google.com/file/d/1d92GinxWFx74qZZ-Hh50zcz8xUk-Qim9/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/nDUGtkcj0wg8jPul4cUNlxabY4S.jpg">
+    <p>O Dono da Festa 3</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'American Pie: A Primeira Vez é Inesquecível',
+'https://image.tmdb.org/t/p/original/4GxuPJxUcArRpfBGJL6BG3B4Cb9.jpg',
+'Quatro jovens planejam perder sua virgindade a noite da festa do colegio. ',
+'https://drive.google.com/file/d/1qcHSUBDZ6rmsOUcJL7jVaHolb69pNPKj/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/4GxuPJxUcArRpfBGJL6BG3B4Cb9.jpg">
+    <p>American Pie 1: A Primeira Vez é Inesquecível</p>
+    </div>
+<div class="filme" onclick="abrirFilme('Eu Te Amo, Beth Cooper', 'https://image.tmdb.org/t/p/original/pzn7Dud5qTZitgd03XUTw0YB6Lp.jpg', 'Um orador da classe nerd proclama seu amor por Beth Cooper - a garota mais atraente e popular da escola - durante seu discurso de formatura. Naquela mesma noite, ela aparece em sua porta oferecendo-se para mostrar a ele a melhor noite de sua vida.', 'https://drive.google.com/file/d/1Q9Nxe-YPOZfPeZm-Eb2zdpFUq8lsFR2h/view?usp=drivesdk')">
+<img src="https://image.tmdb.org/t/p/original/pzn7Dud5qTZitgd03XUTw0YB6Lp.jpg"/>
+<p>Eu Te Amo, Beth Cooper</p>
+</div>
+</div>
+<h2>Assista agora</h2>
+<div class="lista">
+<div class="filme" onclick="abrirFilme(
+'Michael',
+'https://image.tmdb.org/t/p/original/2FYFBgdNVVaUgVfNSh9z5WVTZ9y.jpg',
+'A trajetória inicial do músico Michael Jackson, desde a descoberta de seu talento como líder do Jackson Five até o artista cuja ambição criativa o levou a querer se tornar o maior artista do mundo.',
+'https://drive.google.com/file/d/1aspVTIioX1CmPq-AJPHzndkoITHbkKS_/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/2FYFBgdNVVaUgVfNSh9z5WVTZ9y.jpg">
+    <p>Michael</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Superbad: É Hoje',
+'https://image.tmdb.org/t/p/original/rABcQMa8m67EJslknSlMfE3BP8L.jpg',
+'Dois estudantes co-dependentes são obrigados a lidar com a ansiedade da separação depois que a festa regada a álcool que planejaram deu errado.',
+'https://drive.google.com/file/d/1VzpiFE22CyQYOVb5DgWvY8aHgSCKMB76/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/rABcQMa8m67EJslknSlMfE3BP8L.jpg">
+    <p>Superbad: É Hoje</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Ted 1',
+'https://image.tmdb.org/t/p/original/patvtN6QlClCRZlswIPxDSYJRzW.jpg',
+'John Bennett, um homem cujo desejo de infância de dar vida ao seu ursinho de pelúcia, agora deve decidir entre manter um relacionamento com o urso ou sua namorada, Lori.',
+'https://drive.google.com/file/d/1plWGwT6wpghGUmmOFiptkvbZkMFCgMC_/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/patvtN6QlClCRZlswIPxDSYJRzW.jpg">
+    <p>Ted 1</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Ted 2',
+'https://image.tmdb.org/t/p/original/lruuJbmZERNvxcO3HOhnyhFCu3E.jpg',
+'Casado recentemente com Tami-Lynn, Ted quer constituir família e ter filhos. O problema será provar em tribunal que é qualificado para ser pai. Mais que isso: que é mesmo uma pessoa e não um mero urso de pelúcia.',
+'https://drive.google.com/file/d/1Ilifx7zZQM0cSR2v5xGX9rMf6fIv65dl/view?usp=drivesdk',
+'https://drive.google.com/file/d/1Ilifx7zZQM0cSR2v5xGX9rMf6fIv65dl/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/lruuJbmZERNvxcO3HOhnyhFCu3E.jpg">
+    <p>Ted 2</p>
+</div>
+</div>
+</div>
+</div>
+<!-- ABAS PRINCIPAIS: FILMES -->
+<div class="secao" id="secao-filmes">
+<div class="categoria">
+<h2>Filmes</h2>
+<div class="lista"><div class="filme" onclick="abrirFilme('Cruzeiro das Loucas', 'https://image.tmdb.org/t/p/original/h0maYaV3gxbpCZh1qyZM03iY7ta.jpg', 'Após romper com Felicia, sua noiva, Jerry entra em depressão. Tentando animar o amigo, Nick sugere que ambos façam um cruzeiro para solteiros, na intenção de conhecer novas mulheres.', 'https://drive.google.com/file/d/1ase6CzjXm-9R73TJ-pB64nnHqKpzAGAh/view?usp=drivesdk')">
+<img src="https://image.tmdb.org/t/p/original/h0maYaV3gxbpCZh1qyZM03iY7ta.jpg"/>
+<p>Cruzeiro das Loucas</p>
+</div><div class="filme" onclick="abrirFilme('Sex Drive: Rumo ao Sexo', 'https://image.tmdb.org/t/p/original/6D5FuwuZR7BEAbiyNfLKuV5KGN.jpg', 'Um estudante do último ano do ensino médio atravessa o país com seus melhores amigos para ficar com uma garota que conheceu online.', 'https://drive.google.com/file/d/19LuXqCr7Zaw41wmC3IhabxAYPOvRmsEO/view?usp=drivesdk')">
+<img src="https://image.tmdb.org/t/p/original/6D5FuwuZR7BEAbiyNfLKuV5KGN.jpg"/>
+<p>Sex Drive: Rumo ao Sexo</p>
+</div><div class="filme" onclick="abrirFilme('Midsommar: O Mal Não Espera a Noite', 'https://image.tmdb.org/t/p/original/hR4dXPlWq5Nekwjqbp3gFGeiiZS.jpg', 'Casal viaja a Suécia para conhecer lendário festival do solstício de verão numa vila rural. O que começa como um retiro idílico se transforma rapidamente em uma competição cada vez mais violenta e bizarra nas mãos de uma seita pagã.', 'https://drive.google.com/file/d/1kKQot4qPe3xzE5XMgLNl28bHhwO0PIJF/view?usp=drivesdk')">
+<img src="https://image.tmdb.org/t/p/original/hR4dXPlWq5Nekwjqbp3gFGeiiZS.jpg"/>
+<p>Midsommar: O Mal Não Espera a Noite</p>
+</div><div class="filme" onclick="abrirFilme('Eu Te Amo, Beth Cooper', 'https://image.tmdb.org/t/p/original/pzn7Dud5qTZitgd03XUTw0YB6Lp.jpg', 'Um orador da classe nerd proclama seu amor por Beth Cooper - a garota mais atraente e popular da escola - durante seu discurso de formatura. Naquela mesma noite, ela aparece em sua porta oferecendo-se para mostrar a ele a melhor noite de sua vida.', 'https://drive.google.com/file/d/1Q9Nxe-YPOZfPeZm-Eb2zdpFUq8lsFR2h/view?usp=drivesdk')">
+<img src="https://image.tmdb.org/t/p/original/pzn7Dud5qTZitgd03XUTw0YB6Lp.jpg"/>
+<p>Eu Te Amo, Beth Cooper</p>
+</div><div class="filme" onclick="abrirFilme('Triângulo do Medo', 'https://image.tmdb.org/t/p/original/rH2VuwTwhISorOVllsDaMCGR7N0.jpg', 'Quando Jess vai para o mar com amigos num veleiro, os seus temores confirmam-se quando uma tempestade os deixa à deriva e surge um misterioso navio, aparentemente abandonado, onde alguma coisa matou todos os tripulantes.', 'https://drive.google.com/file/d/17EzHOqQeFe9RCXOS-t9sR_KJja3LG0sm/view?usp=drivesdk')">
+<img src="https://image.tmdb.org/t/p/original/rH2VuwTwhISorOVllsDaMCGR7N0.jpg"/>
+<p>Triângulo do Medo</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'American Pie: O Reencontro',
+'https://image.tmdb.org/t/p/original/8mxG1SPWilznur6Q4vKjHG7boyG.jpg',
+'Jim, Michelle, Stifler e seus amigos se reúnem em East Great Falls, Michigan, para a reunião do ensino médio.',
+'https://drive.google.com/file/d/13okP4oAofA_oOydjbdgVnLymuGTQp0OZ/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/8mxG1SPWilznur6Q4vKjHG7boyG.jpg">
+    <p>American Pie 4: O Reencontro</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Rua do Medo:Parte 1 - 1994',
+'https://image.tmdb.org/t/p/original/kIABUqs2kfFBDa10l2tFxTIKZMH.jpg',
+'Um misterioso assassinato abala a pequena cidade de Shadyside, Ohio, nesta adaptação dos livros de R.L. Stine.',
+'https://mega.nz/file/M3UBiIpI#Xz38IiXB8lF9jcUkrxOZRkDN0jDE46hJIyNef7lEJ-g'
+)">
+    <img src="https://image.tmdb.org/t/p/original/kIABUqs2kfFBDa10l2tFxTIKZMH.jpg">
+    <p>Rua do Medo:Parte 1 - 1994</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Rua do Medo:Parte 2 - 1978',
+'https://image.tmdb.org/t/p/original/uicSprflqrrhWykOuJjHQ9lSLJ1.jpg',
+'Shadyside, 1978. A escola está fora para o verão e as atividades no Camp Nightwing estão prestes a começar. Mas quando outro Shadysider é possuído pela necessidade de matar, a diversão ao sol se transforma em uma luta pela sobrevivência.',
+'https://mega.nz/file/on8EwR5a#as53RHiXvHnfe1oiDuBAg2uzXTAzo3VWVvEYZKwQ5uA'
+)">
+    <img src="https://image.tmdb.org/t/p/original/uicSprflqrrhWykOuJjHQ9lSLJ1.jpg">
+    <p>Rua do Medo:Parte 2 - 1978</p>
+</div>
+<div class="filme" onclick="abrirFilme('Rua do medo:Parte 3 - 1666', 'https://image.tmdb.org/t/p/original/hsX1vt168fNSMSYwTVi8M9O0hLu.jpg', 'Sinopse do filme Rua do Medo 1666 aqui.', 'https://mega.nz/file/wz9TFaoI#aoL9lCHcahnIgrgU064aGurVEYbFK03Kk16cw2IREAo')">
+<img src="https://image.tmdb.org/t/p/original/hsX1vt168fNSMSYwTVi8M9O0hLu.jpg"/>
+<p>Rua do medo:Parte 3 - 1666</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'O Dono da Festa 3',
+'https://image.tmdb.org/t/p/original/nDUGtkcj0wg8jPul4cUNlxabY4S.jpg',
+'Van Wilder chega à faculdade após uma viagem de férias a Amsterdam. A surpresa é que a Universidade de Coolidge não é mais o paraíso sexual da época de seu pai, mas foi transformada em uma instituição de moldes militares por Dean Reardon.',
+'https://drive.google.com/file/d/1d92GinxWFx74qZZ-Hh50zcz8xUk-Qim9/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/nDUGtkcj0wg8jPul4cUNlxabY4S.jpg">
+    <p>O Dono da Festa 3</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Viveiro',
+'https://image.tmdb.org/t/p/original/9KgPkiGDPo4AutgAypNaQE17Bkt.jpg',
+'Um jovem casal que procura a casa perfeita fica preso em um bairro misterioso de casas idênticas que parecem um labirinto.',
+'https://drive.google.com/file/d/140hAh1lw3tHFgFGOpsH0djlMPRaKhiFv/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/9KgPkiGDPo4AutgAypNaQE17Bkt.jpg">
+    <p>Viveiro</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'American Pie: A Primeira Vez é Inesquecível',
+'https://image.tmdb.org/t/p/original/4GxuPJxUcArRpfBGJL6BG3B4Cb9.jpg',
+'Quatro jovens planejam perder sua virgindade a noite da festa do colegio. ',
+'https://drive.google.com/file/d/1qcHSUBDZ6rmsOUcJL7jVaHolb69pNPKj/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/4GxuPJxUcArRpfBGJL6BG3B4Cb9.jpg">
+    <p>American Pie 1: A Primeira Vez é Inesquecível</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'American Pie 2: A Segunda Vez é Ainda Melhor',
+'https://image.tmdb.org/t/p/original/kjeavq1VD0ZRBmt2QVFfZlS6ZaG.jpg',
+'Jim e seus amigos estão agora na faculdade e decidem se encontrar na casa de praia para se divertir.',
+'https://drive.google.com/file/d/1IcZ7VyOHrBCHDQpb-4HTxhB7CMSoJfbn/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/kjeavq1VD0ZRBmt2QVFfZlS6ZaG.jpg">
+    <p>American Pie 2: A Segunda Vez é Ainda Melhor</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'American Pie 3: O Casamento',
+'https://image.tmdb.org/t/p/original/uG1eEKdLIq8Lxlq9AQMtdYQ4rk0.jpg',
+'É o casamento de Jim e Michelle e a reunião de suas famílias e amigos, incluindo os velhos amigos de Jim do ensino médio e a irmã mais nova de Michelle.',
+'https://drive.google.com/file/d/1VLgv5xu15JpEhT9Jm1JHAOC2Yd6-WoXE/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/uG1eEKdLIq8Lxlq9AQMtdYQ4rk0.jpg">
+    <p>American Pie 3: O Casamento</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Superbad: É Hoje',
+'https://image.tmdb.org/t/p/original/rABcQMa8m67EJslknSlMfE3BP8L.jpg',
+'Dois estudantes co-dependentes são obrigados a lidar com a ansiedade da separação depois que a festa regada a álcool que planejaram deu errado.',
+'https://drive.google.com/file/d/1VzpiFE22CyQYOVb5DgWvY8aHgSCKMB76/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/rABcQMa8m67EJslknSlMfE3BP8L.jpg">
+    <p>Superbad: É Hoje</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Ted 1',
+'https://image.tmdb.org/t/p/original/patvtN6QlClCRZlswIPxDSYJRzW.jpg',
+'John Bennett, um homem cujo desejo de infância de dar vida ao seu ursinho de pelúcia, agora deve decidir entre manter um relacionamento com o urso ou sua namorada, Lori.',
+'https://drive.google.com/file/d/1plWGwT6wpghGUmmOFiptkvbZkMFCgMC_/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/patvtN6QlClCRZlswIPxDSYJRzW.jpg">
+    <p>Ted 1</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Ted 2',
+'https://image.tmdb.org/t/p/original/lruuJbmZERNvxcO3HOhnyhFCu3E.jpg',
+'Casado recentemente com Tami-Lynn, Ted quer constituir família e ter filhos. O problema será provar em tribunal que é qualificado para ser pai. Mais que isso: que é mesmo uma pessoa e não um mero urso de pelúcia.',
+'https://drive.google.com/file/d/1Ilifx7zZQM0cSR2v5xGX9rMf6fIv65dl/view?usp=drivesdk',
+'https://drive.google.com/file/d/1Ilifx7zZQM0cSR2v5xGX9rMf6fIv65dl/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/lruuJbmZERNvxcO3HOhnyhFCu3E.jpg">
+    <p>Ted 2</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'(Cara, Cadê Meu Carro?',
+'https://image.tmdb.org/t/p/original/l1YxKBtIpPRS1kCX46mnKtwFkuE.jpg',
+'Dois jovens acordam depois de uma noite de festa e não se lembram de onde estacionaram o carro.',
+'https://drive.google.com/file/d/1BfNdG-oM-FUDLdNrBT111ViRyOBRJZ7-/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/l1YxKBtIpPRS1kCX46mnKtwFkuE.jpg">
+    <p>Cara, Cadê Meu Carro?</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Amigos, Amigos, Mulheres à Parte',
+'https://image.tmdb.org/t/p/original/kTKt9mhLyJiUqd58YXlOXk5LPkO.jpg',
+'Tank (Dane Cook) encara o mais difícil teste de amizade quando seu melhor amigo (Jason Biggs) o contrata para convidar a ex-namorada (Kate Hudson) para um encontro desastroso e, assim, mostrar a ela como ele é um ótimo namorado.',
+'https://drive.google.com/file/d/1Q-5SA_cE49dblc6rViZSwvvCSKD2KbCG/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/kTKt9mhLyJiUqd58YXlOXk5LPkO.jpg">
+    <p>Amigos, Amigos, Mulheres à Parte</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'O Dono da Festa 1',
+'https://image.tmdb.org/t/p/original/4rqZ0O4Rc6ckFYqx8ECD0LfchJj.jpg',
+'O aluno mais popular do campus conhece uma bela jornalista que o faz perceber que pode ter medo de se formar.',
+'https://drive.google.com/file/d/1CCNzw7D0LdRJLA5U-yJDkjgaHPSXXFLP/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/4rqZ0O4Rc6ckFYqx8ECD0LfchJj.jpg">
+    <p>O Dono da Festa 1</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'O Dono da Festa 2',
+'https://image.tmdb.org/t/p/original/sZUW4xcPoQjwlall4nwroXEcfcd.jpg',
+'Taj, o amigo indiano do lendário Van Wilder, está de partida para uma universidade britânica e pronto para ingressar na fraternidade de seus sonhos. Não sendo aceito como membro, decide criar a própria fraternidade, atraindo outros alunos.',
+'https://drive.google.com/file/d/1f8mIzQ7r0G6T5yG-WTIVm4i_b1wBzPQF/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/sZUW4xcPoQjwlall4nwroXEcfcd.jpg">
+    <p>O Dono da Festa 2</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Michael',
+'https://image.tmdb.org/t/p/original/2FYFBgdNVVaUgVfNSh9z5WVTZ9y.jpg',
+'A trajetória inicial do músico Michael Jackson, desde a descoberta de seu talento como líder do Jackson Five até o artista cuja ambição criativa o levou a querer se tornar o maior artista do mundo.',
+'https://drive.google.com/file/d/1aspVTIioX1CmPq-AJPHzndkoITHbkKS_/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/2FYFBgdNVVaUgVfNSh9z5WVTZ9y.jpg">
+    <p>Michael</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Eurotrip: Passaporte para a Confusão',
+'https://image.tmdb.org/t/p/original/fktjcmP0uDQUvkU8Kz22XVyQ7ac.jpg',
+'Deixado pela sua namorada, um menino va numa viagem pela Europa com seus amigos.',
+'https://drive.google.com/file/d/1lPRo9shIKu4WSkXBH_lt1fLWlUoAO8Pz/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/fktjcmP0uDQUvkU8Kz22XVyQ7ac.jpg">
+    <p>Eurotrip: Passaporte para a Confusão</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Caindo na Estrada 1',
+'https://image.tmdb.org/t/p/original/2iMiXw4hUL0UqvfXLxPPLptz94X.jpg',
+'Quatro colegas de faculdade embarcam em uma viagem de carro para recuperar uma fita ilícita, enviada por erro a uma amiga.',
+'https://drive.google.com/file/d/1WOkE3ujRT8VLMvlUWx1MTvhBOA3Y4nrp/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/2iMiXw4hUL0UqvfXLxPPLptz94X.jpg">
+    <p>Caindo na Estrada 1</p>
+</div>
+<div class="filme" onclick="abrirFilme(
+'Projeto X: Uma Festa Fora de Controle',
+'https://image.tmdb.org/t/p/original/yZcrard3hundE2NpgBaJdel3gAw.jpg',
+'Quatro colegas de faculdade embarcam em uma viagem de carro para recuperar uma fita ilícita, enviada por erro a uma amiga.',
+'https://drive.google.com/file/d/1lwG4FTygfVeWqQfwRABGnJabSdGym5ck/view?usp=drivesdk'
+)">
+    <img src="https://image.tmdb.org/t/p/original/yZcrard3hundE2NpgBaJdel3gAw.jpg">
+    <p>Projeto X: Uma Festa Fora de Controle</p>
+</div>
+</div>
+</div>
+</div>
+<!-- ABAS PRINCIPAIS: SÉRIES -->
+<div class="secao" id="secao-series">
+<div class="categoria">
+<h2>Séries</h2>
+<div class="lista"><div class="filme" onclick="abrirSerie('Boneca Russa', 'https://image.tmdb.org/t/p/original/bDyNgbrryN6HTZejvTXXz16aEvA.jpg', 'Nadia morre e ressuscita em um ciclo de tempo repetitivo na sua festa de aniversário de 36 anos.', [
+            { temporada: 'Temporada 1', ep: 'Episódio 01', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E01.mp4?cnvs_token=WWpZNU9XRXdNbU16TXpOaE5USTROWExqS2pSelZ6Y0svMmhEaHFMUFcvSW5GcTAvYW9uc0dKdTh0eWN3c1lVSUxUTlNwaW1ZRGp0ODEwb3JKRGgvdHg2MkRRcGZlYVA3RW9wUjBSRUwyV1RicENKN09nNUJUZllIdE00TVFpaFZpRzRkZ2wzY2J6bmQ4VWhFUzN5SUxRPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 02', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E02.mp4?cnvs_token=TmpCbE5XRXlZekppWWpVMk5XTXhOTXNaVllBZm1wdHhxWlIxTkl0WU5vTmt2STR4Q0p3REdKbVhDSDE1Lytlb251K0RobjFaS0I2YXI5UDRSVzlMWGdNM1VTZWVBeWtMaXVQKzNMek41RnNCcCt0MW40dk9sWlNNVEVhcG1RNkE0dUJnYStqQTBMTU9OUEptci9ZNEpnPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 03', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E03.mp4?cnvs_token=WmpObFpUWmpNekJqT1RZMFlUQmhabXcrNGlyeTB0dDNnVWpvZUJZWUhjZ0tLS3ptd2NXTzlXbE81YkZjOWV6dEYyUGNzVmlsY3lhTWRyK2JlQWw1MTBtanhtZ3U0UzRjTzY3L2Rod0hubWxOemUxeWpkNU1ZcHZwdG52VDdNQ09qeE8rbFpucjZ4OWhsNGNRcnRZS0hnPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 04', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E04.mp4?cnvs_token=TmpFNU1qYzVPVFV5TVRRM1pERXpNdVcxSStqazRzVGw4dmx1U3FqZGhJUy8xKzMyS0FBbEtYWmVWczFYa2lLbUZ2YWV3RE9lVVQ5RmlTSEx2dlJOaFdGcW5ISVhsdWpjSEdlM2lTL0Q0R21UcnZzRHQvZ0ppeUpqOHpxTlRlN0NDR2pBOGh2YWxHemtieXhBbThSa1lRPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 05', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E05.mp4?cnvs_token=WlRjMU56YzBPVEk0WlRCaE5EYzFNVVRxNjdzeUpOZFdvS2NSY0ZnZXladTE3a3BCWVJXQTJkSFZZYVdwL1l0V01Xa2w4MzVFTUcyLzN0c0xBMHB0MGhHaWgrTGg5RWd1Z3NDNVdrSVhsd21ZVlVhM25xeEF5UVdpTk5uQkhrNHNyWlkwOUxYdXJRU1FCSVNjaGcvWmpRPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 06', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E06.mp4?cnvs_token=TlRneE56UXpaV1E0WlRrNVpEbGxaWi9NbUNKNzlzZkYxSi9kZE50Q0ZHaUIzZFM0SjRtOG45bmFSTTdZcVI4WlNhWUFhRU52b0dnMm1sdlRQQVBUeElBUTNxZU10U0Vrb1Ezam9tM0FDWWU5SWJzNzNOOFhYbm9mM1VvNGIvci9PN085WmVpL0dlam91NVU5SzBZOFVBPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 07', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E07.mp4?cnvs_token=TmpGalkySXdPV1kxWVRobFpXRXlNRHJ5VW9xN2NXZTc1NS9SRnBsanJUYnNzVkVWYWVaTnFCR01rQkVNd3JvaHZ4cDVZR2tkMnpMRVdndDg5WmhhUnJlZEFUa2VpeHlCelZCdy9Pais4SEMwNno5cWNXZUJZYjJUUFlPcmorWWVWYTVmcFo1Sm9YcXp0cys0b0xKZDNRPT0=' },
+            { temporada: 'Temporada 1', ep: 'Episódio 08', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S01/Boneca%20Russa_S01E08.mp4?cnvs_token=WVRaaE5HUTJZVEptTnpFMFlUTTBZUldyODU1bU1QeHlYVlJaUExqaCtMZW1URE1kWGpYTzhOMnZGeGVKbkdrU3Q5Mzl6MmtSTFBJVnpyM0dYTVZlOG4wMXA5Q2l3eHBnT2tJZEJTcERuZEFzZmRQN3VXcXZkMXIwcytyWXk2Y2dKa0pLS0VmVGR1V2NPTEVFSkFnb1p3PT0=' },
+            { temporada: 'Temporada 2', ep: 'Episódio 01', link: 'https://server-utx.playtxs.com/s/Boneca%20Russa/S02/Boneca%20Russa_S02E01.mp4?cnvs_token=TUROaE1qZ3lOV1kzT0dGa09EaG1ORnJvT3VHSTRNRUdLZ0FJVC8wUjNaZFNVZk5WTGIwYTl1VENxNUc0NW5zL1pGQjI0S1g5RVlEZVgwVkJVUXJUM05BRnFJbG5NVkh4bkJhUkRDZ2NueFROMmhBN29wTjU0alNlZ1RIMzJpK3ZvVWQ5aFZDSFROK3AwTDU3QVg5ck5RPT0=' }
+          ])">
+<img src="https://image.tmdb.org/t/p/original/bDyNgbrryN6HTZejvTXXz16aEvA.jpg"/>
+<p>Boneca Russa</p>
+</div></div>
+</div>
+</div>
+<!-- ABAS PRINCIPAIS: ANIMES -->
+<div class="secao" id="secao-animes">
+<div class="categoria">
+<h2>Animes</h2>
+<div class="lista"><div class="filme" onclick="abrirSerie('Yamada-kun e as 7 bruxas', 'https://image.tmdb.org/t/p/original/duNjXCTArkT7dbHDNR5dD8ElLHI.jpg', 'Ryu Yamada descobre que ao beijar certas garotas ele consegue ativar poderes de bruxas na escola.', [
+            { temporada: 'Temporada 1', ep: 'Episódio 01', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/99979.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 02', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/99982.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 03', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/148920.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 04', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/149662.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 05', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/99986.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 06', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/99996.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 07', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/100000.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 08', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/100001.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 09', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/100002.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 10', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/100003.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 11', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/149664.mp4?...' },
+            { temporada: 'Temporada 1', ep: 'Episódio 12', link: 'https://cdn-hmr-stream.hmr-cdn-768920.com/s2/149666.mp4?...' }
+          ])">
+<img src="https://image.tmdb.org/t/p/original/duNjXCTArkT7dbHDNR5dD8ElLHI.jpg"/>
+<p>Yamada-kun e as 7 bruxas</p>
+</div></div>
+</div>
+</div>
+</div>
+<!-- MENU INFERIOR FIXO -->
+<div class="menu">
+<div class="item-ativo" id="btn-inicio" onclick="mudarAbas('inicio')">Início</div>
+<div id="btn-filmes" onclick="mudarAbas('filmes')">Filmes</div>
+<div id="btn-series" onclick="mudarAbas('series')">Séries</div>
+<div id="btn-animes" onclick="mudarAbas('animes')">Animes</div>
+</div>
+</div>
+<!-- MODAL INDIVIDUAL PARA FILMES -->
+<div class="modal" id="modalFilme">
+<div class="modal-conteudo">
+<span class="botao-fechar" onclick="fecharModal('modalFilme')">×</span>
+<div class="detalhes-layout">
+<img alt="Capa" id="filmeCapa" src=""/>
+<div class="detalhes-info">
+<h2 id="filmeTitulo">Título</h2>
+<p id="filmeDescricao">Sinopse...</p>
+<a class="btn-assistir" href="#" id="filmeLink" target="_blank">Assistir Agora</a>
+</div>
+</div>
+</div>
+</div>
+<!-- MODAL INDIVIDUAL PARA SÉRIES / ANIMES -->
+<div class="modal" id="modalSerie">
+<div class="modal-conteudo">
+<span class="botao-fechar" onclick="fecharModal('modalSerie')">×</span>
+<div class="detalhes-layout">
+<img alt="Capa" id="serieCapa" src=""/>
+<div class="detalhes-info">
+<h2 id="serieTitulo">Título</h2>
+<p id="serieDescricao">Sinopse...</p>
+</div>
+</div>
+<hr class="divisor"/>
+<div id="listaEpisodios"></div>
+</div>
+</div>
+<script>
+// FUNÇÃO DE BUSCA GLOBAL
+function buscarNoCatalogo() {
+  var input = document.getElementById('campoBusca');
+  if (!input) return;
+
+  var filtro = input.value.toLowerCase().trim();
+  var secaoInicio = document.getElementById('secao-inicio');
+  if (!secaoInicio) return;
+
+  var titulosCategorias = secaoInicio.getElementsByTagName('h2');
+  var listasContainers = secaoInicio.getElementsByClassName('lista');
+  var containerResultados = document.getElementById('resultados-busca');
+  
+  if (!containerResultados && titulosCategorias.length > 0) {
+    containerResultados = document.createElement('div');
+    containerResultados.id = 'resultados-busca';
+    containerResultados.className = 'lista';
+    containerResultados.style.flexWrap = 'wrap';
+    containerResultados.style.gap = '12px';
+    containerResultados.style.paddingLeft = '15px';
+    secaoInicio.insertBefore(containerResultados, titulosCategorias[0]);
+  }
+
+  if (filtro !== "") {
+    for (var i = 0; i < titulosCategorias.length; i++) {
+      titulosCategorias[i].style.display = "none";
+    }
+    for (var i = 0; i < listasContainers.length; i++) {
+      if (listasContainers[i].id !== 'resultados-busca') {
+        listasContainers[i].style.display = "none";
+      }
+    }
+
+    if (containerResultados) {
+      containerResultados.innerHTML = '';
+      containerResultados.style.display = 'grid';
+containerResultados.style.gridTemplateColumns = 'repeat(3, 1fr)';
+containerResultados.style.gap = '12px';
+    }
+
+    var todosOsFilmesDoSite = document.querySelectorAll('.secao .filme');
+    var titulosAdicionados = [];
+
+    todosOsFilmesDoSite.forEach(function(card) {
+      var paragrafo = card.getElementsByTagName('p')[0];
+      if (paragrafo) {
+        var textoFilme = (paragrafo.textContent || paragrafo.innerText).toLowerCase();
+        var nomeOriginal = paragrafo.textContent || paragrafo.innerText;
+        
+        if (textoFilme.indexOf(filtro) > -1 && titulosAdicionados.indexOf(nomeOriginal) === -1) {
+          titulosAdicionados.push(nomeOriginal);
+          var cloneCard = card.cloneNode(true);
+          cloneCard.style.display = "block";
+          cloneCard.onclick = card.onclick;
+          
+          if (containerResultados) {
+            containerResultados.appendChild(cloneCard);
+          }
+        }
+      }
+    });
+  } else {
+    if (containerResultados) {
+      containerResultados.innerHTML = '';
+      containerResultados.style.display = 'none';
+    }
+    for (var i = 0; i < titulosCategorias.length; i++) {
+      titulosCategorias[i].style.display = "block";
+    }
+    for (var i = 0; i < listasContainers.length; i++) {
+      listasContainers[i].style.display = "flex";
+    }
+  }
+}
+
+function entrar() {
+  var telaEntrada = document.getElementById("entrada");
+  var telaCatalogo = document.getElementById("catalogo");
+  if (telaEntrada && telaCatalogo) {
+    telaEntrada.style.display = "none";
+    telaCatalogo.style.display = "block";
+  }
+}
+
+function mudarAbas(nomeAba) {
+  var secoes = document.getElementsByClassName("secao");
+  for (var i = 0; i < secoes.length; i++) {
+    secoes[i].classList.remove("ativa");
+  }
+  
+  var botoes = document.querySelectorAll(".menu div");
+  for (var i = 0; i < botoes.length; i++) {
+    botoes[i].classList.remove("item-ativo");
+  }
+  
+  var secaoAlvo = document.getElementById("secao-" + nomeAba);
+  var btnAlvo = document.getElementById("btn-" + nomeAba);
+  
+  if (secaoAlvo && btnAlvo) {
+    secaoAlvo.classList.add("ativa");
+    btnAlvo.classList.add("item-ativo");
+    
+    var input = document.getElementById('campoBusca');
+    if(input) {
+      input.value = '';
+      buscarNoCatalogo();
+    }
+  }
+}
+
+function abrirFilme(titulo, capa, descricao, linkVideo) {
+  document.getElementById('filmeTitulo').innerText = titulo;
+  document.getElementById('filmeCapa').src = capa;
+  document.getElementById('filmeDescricao').innerText = descricao;
+  document.getElementById('filmeLink').href = linkVideo;
+  document.getElementById('modalFilme').style.display = 'block';
+}
+
+function abrirSerie(titulo, capa, descricao, listaEpisodios) {
+  document.getElementById('serieTitulo').innerText = titulo;
+  document.getElementById('serieCapa').src = capa;
+  document.getElementById('serieDescricao').innerText = descricao;
+
+  const containerLista = document.getElementById('listaEpisodios');
+  containerLista.innerHTML = '';
+
+  const temporadas = {};
+  listaEpisodios.forEach(item => {
+    if (!temporadas[item.temporada]) {
+      temporadas[item.temporada] = [];
+    }
+    temporadas[item.temporada].push(item);
+  });
+
+  for (const nomeTemporada in temporadas) {
+    const divTemporada = document.createElement('div');
+    divTemporada.className = 'titulo-temporada';
+    divTemporada.innerText = nomeTemporada;
+    containerLista.appendChild(divTemporada);
+
+    const grade = document.createElement('div');
+    grade.className = 'grade-episodios';
+
+    temporadas[nomeTemporada].forEach(ep => {
+      const btn = document.createElement('a');
+      btn.className = 'btn-episodio';
+      btn.href = ep.link;
+      btn.target = '_blank';
+      btn.innerText = ep.ep;
+      grade.appendChild(btn);
+    });
+    containerLista.appendChild(grade);
+  }
+  document.getElementById('modalSerie').style.display = 'block';
+}
+
+function fecharModal(idModal) {
+  document.getElementById(idModal).style.display = 'none';
+}
+</script>
+
+<script>
+function ordenarCards(secaoId) {
+    const lista = document.querySelector(`#${secaoId} .lista`);
+    if (!lista) return;
+
+    const cards = Array.from(lista.querySelectorAll('.filme'));
+
+    cards.sort((a, b) => {
+        const nomeA = a.querySelector('p').textContent.trim().toLowerCase();
+        const nomeB = b.querySelector('p').textContent.trim().toLowerCase();
+        return nomeA.localeCompare(nomeB, 'pt-BR');
+    });
+
+    cards.forEach(card => lista.appendChild(card));
+}
+
+window.addEventListener('load', () => {
+    ordenarCards('secao-filmes');
+    ordenarCards('secao-series');
+    ordenarCards('secao-animes');
+});
+</script>
+
+</body>
+</html>
